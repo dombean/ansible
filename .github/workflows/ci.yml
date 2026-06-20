@@ -15,7 +15,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Build & Test Dotfiles
         run: |
           docker build --build-arg VAULT_PASS=$VAULT_PASS -t ansible-build -f Dockerfile .
