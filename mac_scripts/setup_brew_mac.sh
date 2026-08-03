@@ -72,6 +72,7 @@ brew install --cask orbstack                  # OrbStack for containers and Linu
 brew install --cask standard-notes            # Standard Notes app
 brew install --cask plex                      # Plex media server app
 brew install --cask keka                      # File archiver for macOS
+brew install --cask mole-app                  # Disk cleaner and app optimiser
 
 # Use GNU Stow to manage dotfiles
 stow git -t $HOME/     # Apply git configuration
