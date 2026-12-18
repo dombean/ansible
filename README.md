@@ -1,42 +1,98 @@
-# 🖥️ Personal Ubuntu & macOS Machine Setup with Ansible, Homebrew, and Dotfiles
+# 🖥️ Personal macOS, Ubuntu & Windows Machine Setup
 
 ![CI](https://github.com/dombean/ansible/actions/workflows/ci.yml/badge.svg)
 ![ShellCheck](https://github.com/dombean/ansible/actions/workflows/shellcheck.yml/badge.svg)
 ![LazyVim Scripts](https://github.com/dombean/ansible/actions/workflows/lazyvim.yml/badge.svg)
+![Ansible Syntax](https://github.com/dombean/ansible/actions/workflows/ansible-syntax.yml/badge.svg)
 
 This repository automates the setup of my personal machines, complete with my
-preferred dotfiles. On Ubuntu, an Ansible playbook installs my tooling and
-configuration; on macOS, a Homebrew script does the same. It also includes
-cross-platform LazyVim (Neovim) installers. This makes it easy to get started on
-a fresh install -- or reset an existing system -- on either platform.
+preferred dotfiles. On macOS, a Homebrew script installs my tooling; on Ubuntu,
+an Ansible playbook installs my tooling and configuration. It also includes
+LazyVim (Neovim) installers for macOS, Ubuntu and Windows.
 
-## 🚀 Quick Start
+> This repository is tailored to my personal preferences and is not intended for
+> general use. Some files are encrypted and some steps need access to my GitHub
+> account, so those parts only work for me.
 
-To set up my personal Ubuntu machine, follow these steps:
+## 🧭 Where to Start
 
-1. Run `setup.sh` to install Ansible and its dependencies.
-2. Run `generate_ssh_github.sh` to generate an SSH key and add it to my GitHub account.
-3. Run `download_appimages.sh` to download and configure necessary AppImages.
+| Machine | Start here | What it uses |
+|---|---|---|
+| Mac | [Mac Setup](#-mac-setup) | Homebrew and GNU Stow |
+| Ubuntu | [Ubuntu Setup](#-ubuntu-setup) | Ansible |
+| Windows (Neovim only) | [Windows Setup](#-windows-setup) | winget |
 
-Note: Change GTK theme to `Arc-Dark` using `gnome-tweaks`.
+Something not working? See [Troubleshooting](#-troubleshooting).
 
 ## 🍏 Mac Setup
 
-If I'm on a Mac, follow these steps:
+**Before starting:** use an administrator account, and have the Ansible Vault
+password to hand for step 3.
 
-1. Run `mac_scripts/setup_brew_mac.sh` to set up Homebrew and essential tools.
-2. Run `generate_ssh_github.sh` to generate an SSH key and add it to my GitHub account.
-3. Use GNU Stow to manage dotfiles:
+1. Install Apple's command line tools, which include `git`:
+
     ```bash
-    stow git -t $HOME/     # Apply git configuration
-    stow xre_zsh -t $HOME/ # Apply zsh configuration
-    stow ghostty -t $HOME/ # Apply ghostty configuration
-    # stow aerospace -t $HOME/ # Apply aerospace configuration
-    stow rift -t $HOME/ # Apply rift configuration
+    xcode-select --install
     ```
-    > Note: Neovim is no longer managed via Stow. Use the LazyVim script
-    > installation in the [⚡ LazyVim Setup](#-lazyvim-setup-neovim) section below.
-4. Manually install [Aliento](https://inchman.gumroad.com/l/Aliento).
+
+   Wait for the installer window to finish, then clone this repository:
+
+    ```bash
+    git clone https://github.com/dombean/ansible.git ~/ansible
+    cd ~/ansible
+    ```
+
+2. Install Homebrew and my apps. This takes a while (MacTeX alone is several
+   gigabytes) and some apps ask for the Mac password:
+
+    ```bash
+    ./mac_scripts/setup_brew_mac.sh
+    ```
+
+   It skips the dotfiles for now, because they have not been cloned yet. Open a
+   new terminal afterwards. If `brew` is not found, see
+   [Troubleshooting](#-troubleshooting).
+
+3. Generate an SSH key and add it to my GitHub account. Ansible is only needed
+   on a Mac to decrypt this script:
+
+    ```bash
+    brew install ansible
+    ```
+
+   Then follow [Running the SSH key script](#running-the-ssh-key-script).
+
+4. Clone my dotfiles and link them. The installer uses GNU Stow, picks the right
+   packages for macOS and never overwrites an existing file:
+
+    ```bash
+    git clone git@github.com:dombean/dotfiles.git ~/dotfiles
+    ~/dotfiles/install.sh
+    ```
+
+   Re-running `setup_brew_mac.sh` does the same, but also upgrades every Homebrew
+   package. It looks in `~/dotfiles` unless `DOTFILES_DIR` is set:
+
+    ```bash
+    DOTFILES_DIR=/path/to/dotfiles ./mac_scripts/setup_brew_mac.sh
+    ```
+
+5. Set up Neovim. It is no longer managed via Stow, so use the installer
+   described in [LazyVim Setup](#-lazyvim-setup-neovim):
+
+    ```bash
+    cd ~/ansible
+    ./lazyvim/install_lazyvim_mac.sh
+    ```
+
+6. Manually install [Aliento](https://inchman.gumroad.com/l/Aliento).
+
+7. Optional: copy the app that opens the Yazi file manager in Ghostty. It relies
+   on the `y` shell command being available in zsh:
+
+    ```bash
+    cp -R ~/ansible/mac_scripts/open_yazi.app /Applications/
+    ```
 
 ### ⌨️ Keyboard Configuration
 
@@ -94,6 +150,71 @@ the whole TeX bin (adjust the year/arch to match your install):
 sudo ln -s /usr/local/texlive/2026/bin/universal-darwin/* /usr/local/bin/
 ```
 
+## 🐧 Ubuntu Setup
+
+**Before starting:** use an account with `sudo` rights, and have the Ansible
+Vault password to hand.
+
+1. Clone this repository to the location `setup.sh` expects, then run it:
+
+    ```bash
+    sudo apt-get update && sudo apt-get install --yes git
+    git clone https://github.com/dombean/ansible.git ~/ansible_ubuntu_install
+    cd ~/ansible_ubuntu_install
+    ./setup.sh
+    ```
+
+   `setup.sh` installs Ansible and runs the playbook (`main.yml`), asking for the
+   `sudo` password and then the vault password. The playbook installs my apps,
+   removes some default Ubuntu ones, switches the shell to zsh, and clones and
+   links my dotfiles. Extra arguments are passed on to `ansible-playbook`.
+
+2. Log out and back in so the shell change takes effect.
+
+3. Generate an SSH key and add it to my GitHub account: see
+   [Running the SSH key script](#running-the-ssh-key-script).
+
+4. Download the pCloud AppImage and the Bitwarden CLI into `~/Applications`:
+
+    ```bash
+    ./download_appimages.sh
+    ```
+
+5. Set up Neovim with the installer described in
+   [LazyVim Setup](#-lazyvim-setup-neovim):
+
+    ```bash
+    ./lazyvim/install_lazyvim_ubuntu.sh
+    ```
+
+6. Change the GTK theme to `Arc-Dark` using `gnome-tweaks`.
+
+## 🪟 Windows Setup
+
+Only Neovim is set up on Windows.
+
+**Before starting:** `winget` must be available (it comes with **App Installer**
+from the Microsoft Store). Neovim's terminal is configured to use PowerShell 7,
+which the script does not install, so install it along with Git:
+
+```powershell
+winget install --id Microsoft.PowerShell --exact
+winget install --id Git.Git --exact
+```
+
+Then, in a new PowerShell window:
+
+```powershell
+git clone https://github.com/dombean/ansible.git
+cd ansible
+# If scripts are blocked, allow for the current session first:
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+./lazyvim/install_lazyvim_windows.ps1
+```
+
+The script also works when downloaded on its own: it then fetches the plugin
+files it needs from GitHub.
+
 ## ⚡ LazyVim Setup (Neovim)
 
 The `lazyvim/` folder contains one-shot installers that set up
@@ -112,7 +233,8 @@ fresh machine. Pick the script for my platform:
    `fd`, `fzf`, `lazygit`, a C compiler, and a Nerd Font). On Ubuntu, Neovim
    comes from the official `neovim-ppa/unstable` PPA (apt's default is usually
    too old for LazyVim); `lazygit` and the Nerd Font come from upstream releases
-   since they aren't in apt; and `fd` is exposed as a shim for apt's `fdfind`.
+   since they aren't in apt; and `fd` is exposed as a shim for apt's `fdfind`. On
+   Windows it also installs Node.js, which Mason needs for many LSP servers.
 2. Backs up any existing Neovim config/state (timestamped `.bak.<date>`), so
    re-running never clobbers an existing setup.
 3. Clones the [LazyVim starter](https://github.com/LazyVim/starter) into the
@@ -147,6 +269,8 @@ fresh machine. Pick the script for my platform:
 
 ### Running it
 
+Run these from the root of this repository.
+
 **macOS:**
 
 ```bash
@@ -159,7 +283,7 @@ fresh machine. Pick the script for my platform:
 ./lazyvim/install_lazyvim_ubuntu.sh
 ```
 
-**Windows (PowerShell):**
+**Windows (PowerShell)** -- see [Windows Setup](#-windows-setup) for prerequisites:
 
 ```powershell
 # If scripts are blocked, allow for the current session first:
@@ -172,7 +296,7 @@ the terminal font to a Nerd Font so icons render.
 
 ### Testing
 
-The `.github/workflows/lazyvim.yml` workflow tests both installers whenever
+The `.github/workflows/lazyvim.yml` workflow tests all three installers whenever
 files under `lazyvim/` change (and on manual dispatch):
 
 - **Lint** -- `shellcheck` on the macOS/Ubuntu scripts and `PSScriptAnalyzer` on
@@ -181,6 +305,47 @@ files under `lazyvim/` change (and on manual dispatch):
   runners, performs a headless `:Lazy sync`, and verifies the custom plugins were
   cloned and the keymaps applied (the Windows run additionally checks that the
   PowerShell 7 shell options were written to `options.lua`).
+
+## 🔐 Encrypted Files (Ansible Vault)
+
+`secrets.yml` and `generate_ssh_github.sh` are encrypted with Ansible Vault.
+This repository is public, so never commit a decrypted copy. On its own,
+`ansible-vault decrypt <file>` replaces the encrypted file with plain text in
+place. Use `--output` to write the decrypted copy outside the repository instead.
+
+### Running the SSH key script
+
+`generate_ssh_github.sh` cannot be run until it is decrypted. From the root of
+this repository:
+
+```bash
+ansible-vault decrypt --output ~/generate_ssh_github.sh generate_ssh_github.sh
+chmod u+x ~/generate_ssh_github.sh
+~/generate_ssh_github.sh
+rm ~/generate_ssh_github.sh
+```
+
+You will be prompted for the vault password.
+
+### Viewing or editing an encrypted file
+
+```bash
+ansible-vault view secrets.yml
+ansible-vault edit secrets.yml
+```
+
+## 🩹 Troubleshooting
+
+| Problem | What to do |
+|---|---|
+| `brew: command not found` after installing on a Mac | Run `eval "$(/opt/homebrew/bin/brew shellenv)"` (Apple Silicon) or `eval "$(/usr/local/bin/brew shellenv)"` (Intel). Add the same line to `~/.zprofile` to make it permanent. |
+| One app failed in `setup_brew_mac.sh` | The script carries on after a failure. Scroll up for the error, then run that one `brew install` line again. |
+| `stow` reports a conflict with an existing file | Stow will not overwrite real files. Move the file it names out of the way (for example `mv ~/.zshrc ~/.zshrc.bak`), then run the command again. |
+| `$ANSIBLE_VAULT...: command not found` | The script is still encrypted: see [Running the SSH key script](#running-the-ssh-key-script). |
+| `Attempting to decrypt but no vault secrets found` | Add `--ask-vault-pass` to the `ansible-playbook` command. |
+| The playbook stops at "Install Miniconda" on a second run | The Miniconda installer will not install over an existing folder. Move `~/.miniconda3` out of the way first. |
+| Icons missing in Neovim or Yazi | Set the terminal font to a Nerd Font. |
+| `latexmk` not found | See the LaTeX & VimTeX notes under [Mac Setup](#-mac-setup). |
 
 ## 🐳 Local Testing with Docker
 
@@ -226,7 +391,7 @@ Actions, so a broken playbook is caught before it ever reaches a real machine.
 
 **What it does:**
 
-1. Checks out the repository on an `ubuntu-24.04` runner.
+1. Checks out the repository on an `ubuntu-latest` runner.
 2. Builds the Docker image from `Dockerfile`, passing the
    `VAULT_PASS` secret as a build argument (used to decrypt Ansible Vault files).
 3. Runs the container, which executes `entrypoint.sh` and applies the full
@@ -236,7 +401,7 @@ Actions, so a broken playbook is caught before it ever reaches a real machine.
 without errors -- i.e. the dotfiles/tooling setup is still valid end to end.
 
 **When it runs:** on every push to `main`, *except* when the only changes are
-docs or platform-specific scripts (`README.md`, `lazyvim/**`, `mac_scripts/**`),
+the README or platform-specific scripts (`README.md`, `lazyvim/**`, `mac_scripts/**`),
 plus a manual `workflow_dispatch` button. This keeps the (relatively slow)
 Docker build from running on changes that can't affect it.
 
@@ -248,8 +413,16 @@ Docker build from running on changes that can't affect it.
 The `.github/workflows/shellcheck.yml` workflow lints the repository's shell
 scripts (`setup.sh`, `entrypoint.sh`, `download_appimages.sh`, and the
 `mac_scripts/` scripts) with `shellcheck --severity=warning`. It runs whenever
-one of those scripts changes. The LazyVim shell script is linted separately by
-`lazyvim.yml`, and the Vault-encrypted `generate_ssh_github.sh` is skipped.
+one of those scripts changes. The LazyVim shell scripts are linted separately
+by `lazyvim.yml`, and the Vault-encrypted `generate_ssh_github.sh` is skipped.
+
+### 📐 Ansible Syntax
+
+The `.github/workflows/ansible-syntax.yml` workflow runs
+`ansible-playbook --syntax-check` over `main.yml` and the task files it includes
+whenever they change, including on pull requests. It is a quick check that needs
+no vault password: it works on a temporary copy of the playbook with the
+encrypted `secrets.yml` left out.
 
 ### 🤖 Dependabot
 
@@ -257,32 +430,20 @@ one of those scripts changes. The LazyVim shell script is linted separately by
 `github-actions` ecosystem, so the action versions used across these workflows
 (e.g. `actions/checkout`) stay current automatically.
 
-## 📝 Ansible Usage Examples
-
-### Decrypting a file with Ansible Vault
-
-To decrypt a file that has been encrypted with Ansible Vault, use the following command:
-
-```bash
-ansible-vault decrypt generate_ssh_github.sh
-```
-
-You will be prompted for the vault password. After providing the correct password,
-the file `generate_ssh_github.sh` will be decrypted.
-
 ## 🗂️ Repository Structure
 
 - `entrypoint.sh`: Script that serves as the starting point for the Docker container.
-- `generate_ssh_github.sh`: Script to generate an SSH key and add it to GitHub.
-- `setup.sh`: Bash script to install Ansible and its dependencies on Ubuntu.
-- `download_appimages.sh`: Script to download and configure AppImages.
+- `generate_ssh_github.sh`: Script to generate an SSH key and add it to GitHub (encrypted with Ansible Vault).
+- `setup.sh`: Bash script to install Ansible on Ubuntu, clone this repository and run the playbook.
+- `download_appimages.sh`: Script to download the pCloud AppImage and Bitwarden CLI on Ubuntu.
 - `main.yml`: Main Ansible playbook that automates the setup of the Ubuntu machine.
 - `tasks/`: Ansible task files included by `main.yml` (core setup, miniconda, R, desktop, dotfiles, rust, deb-get).
 - `README.md`: Documentation for the repository.
 - `Dockerfile`: Dockerfile for building a Docker image of the setup (used locally and by CI).
 - `secrets.yml`: Encrypted file containing sensitive information, managed with Ansible Vault.
-- `mac_scripts/setup_brew_mac.sh`: Bash script to set up Homebrew and essential tools on macOS.
-- `mac_scripts`: Folder containing scripts for macOS.
+- `mac_scripts/`: Folder containing scripts for macOS.
+- `mac_scripts/setup_brew_mac.sh`: Bash script to set up Homebrew, install my tools and link my dotfiles on macOS.
+- `mac_scripts/open_yazi.app`: Small macOS app that opens the Yazi file manager in Ghostty.
 - `lazyvim/`: Folder with LazyVim installers and shared Neovim config.
 - `lazyvim/install_lazyvim_mac.sh`: Installs Neovim + LazyVim + customisations on macOS via Homebrew.
 - `lazyvim/install_lazyvim_ubuntu.sh`: Installs Neovim + LazyVim + customisations on Ubuntu via apt-get.
@@ -291,9 +452,6 @@ the file `generate_ssh_github.sh` will be decrypted.
 - `lazyvim/keymaps-snippet.lua`: Auto-centring cursor keymaps appended to `keymaps.lua`.
 - `.github/workflows/ci.yml`: CI that builds the Docker image and runs the Ansible playbook end to end.
 - `.github/workflows/shellcheck.yml`: CI that lints the repository's shell scripts with ShellCheck.
+- `.github/workflows/ansible-syntax.yml`: CI that syntax-checks the Ansible playbook and tasks.
 - `.github/workflows/lazyvim.yml`: CI that lints and smoke-tests the LazyVim installers.
 - `.github/dependabot.yml`: Weekly Dependabot updates for GitHub Actions versions.
-
-## 📝 Note
-
-This repository is tailored to my personal preferences and is not intended for general use.

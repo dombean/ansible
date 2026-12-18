@@ -1,7 +1,32 @@
 #!/bin/bash
+#
+# setup_brew_mac.sh
+#
+# Installs Homebrew (if missing) and my CLI tools, fonts and GUI apps, then
+# links my dotfiles with GNU Stow if they have already been cloned. A package
+# that fails to install does not stop the script, so check the output for errors.
+#
+# The dotfiles are expected in ~/dotfiles. To use another location:
+#   DOTFILES_DIR=/path/to/dotfiles ./mac_scripts/setup_brew_mac.sh
+
+DOTFILES_DIR="${DOTFILES_DIR:-$HOME/dotfiles}"
 
 # Install Homebrew (if not installed)
-/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+if ! command -v brew >/dev/null 2>&1; then
+  # Already installed but not on PATH? (Apple Silicon vs Intel paths)
+  if [ ! -x /opt/homebrew/bin/brew ] && [ ! -x /usr/local/bin/brew ]; then
+    /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+  fi
+  # Make brew available in this session
+  if [ -x /opt/homebrew/bin/brew ]; then
+    eval "$(/opt/homebrew/bin/brew shellenv)"
+  elif [ -x /usr/local/bin/brew ]; then
+    eval "$(/usr/local/bin/brew shellenv)"
+  else
+    echo "Homebrew is not available, so nothing can be installed. See https://brew.sh" >&2
+    exit 1
+  fi
+fi
 
 # Install essential tools and utilities with Homebrew
 
@@ -75,12 +100,14 @@ brew install --cask plex                      # Plex media server app
 brew install --cask keka                      # File archiver for macOS
 brew install --cask mole-app                  # Disk cleaner and app optimiser
 
-# Use GNU Stow to manage dotfiles
-stow git -t $HOME/     # Apply git configuration
-stow nvim -t $HOME/    # Apply nvim configuration
-stow xre_zsh -t $HOME/ # Apply zsh configuration
+# Link my dotfiles (Neovim is set up by lazyvim/install_lazyvim_mac.sh)
+if [ -x "$DOTFILES_DIR/install.sh" ]; then
+  "$DOTFILES_DIR/install.sh"
+else
+  echo "No dotfiles found in $DOTFILES_DIR, so skipping them. See 'Mac Setup' in README.md."
+fi
 
 # Clean up outdated versions
 brew cleanup
 
-echo "Installation complete. Please restart your terminal for changes to take effect."
+echo "Setup finished. Check the output above for any errors, then restart your terminal for changes to take effect."
