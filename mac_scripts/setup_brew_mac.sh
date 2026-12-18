@@ -63,7 +63,8 @@ brew install --cask helium-browser            # Chromium-based web browser
 brew install --cask brave-browser             # Brave web browser
 brew install --cask raycast                   # Productivity launcher
 brew install --cask spotify                   # Music streaming application
-brew install --cask nikitabobko/tap/aerospace # Tiling window manager
+# brew install --cask nikitabobko/tap/aerospace # Tiling window manager
+brew install acsandmann/tap/rift              # Tiling window manager
 brew install --cask protonvpn                 # VPN client
 brew install --cask flux-app                  # Flux screen color temperature app
 brew install --cask proton-drive              # Proton Drive app

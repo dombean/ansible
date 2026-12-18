@@ -31,7 +31,8 @@ If I'm on a Mac, follow these steps:
     stow git -t $HOME/     # Apply git configuration
     stow xre_zsh -t $HOME/ # Apply zsh configuration
     stow ghostty -t $HOME/ # Apply ghostty configuration
-    stow aerospace -t $HOME/ # Apply aerospace configuration
+    # stow aerospace -t $HOME/ # Apply aerospace configuration
+    stow rift -t $HOME/ # Apply rift configuration
     ```
     > Note: Neovim is no longer managed via Stow. Use the LazyVim script
     > installation in the [⚡ LazyVim Setup](#-lazyvim-setup-neovim) section below.
