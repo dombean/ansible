@@ -9,6 +9,10 @@ on:
       - "lazyvim/**"
       - "mac_scripts/**"
   workflow_dispatch:
+
+permissions:
+  contents: read
+
 env:
   VAULT_PASS: "${{ secrets.VAULT_PASS }}"
 jobs:
