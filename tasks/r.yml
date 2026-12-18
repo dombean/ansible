@@ -9,6 +9,8 @@
 - name: R APT Key
   become: true
   shell: wget -qO- https://cloud.r-project.org/bin/linux/ubuntu/marutter_pubkey.asc | gpg --dearmor -o /usr/share/keyrings/r-project.gpg
+  args:
+    creates: /usr/share/keyrings/r-project.gpg
 
 - name: Work Out The Ubuntu Distribution
   command: lsb_release -sc
