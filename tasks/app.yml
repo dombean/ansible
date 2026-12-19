@@ -1,0 +1,125 @@
+# Installs one app from vars/apps.yml. Included by apps.yml, once for each app.
+- name: Install one app
+  vars:
+    app_arch: "{{ {'x86_64': 'amd64', 'aarch64': 'arm64'}[ansible_facts.architecture] | default(ansible_facts.architecture) }}"
+    app_supported: "{{ app_arch in app.arch }}"
+    app_installed: "{{ app_before.stdout.startswith('installed ') }}"
+    app_dry_run: "{{ app.needs_systemd | default(false) and '/run/systemd/system' is not directory }}"
+  block:
+    - name: "{{ app.name }}: skip on {{ app_arch }}"
+      debug:
+        msg: "{{ app.name }} isn't available for {{ app_arch }}, so it was skipped."
+      when: not app_supported
+
+    - name: "{{ app.name }}: install"
+      when: app_supported
+      become: true
+      block:
+        # dpkg -s also succeeds for half-installed packages, so read the status.
+        - name: "{{ app.name }}: check the installed version"
+          command: "dpkg-query -W -f '${db:Status-Status} ${Version}' {{ app.package }}"
+          register: app_before
+          changed_when: false
+          failed_when: false
+
+        # Architectures is needed on Ubuntu 26.04 amd64v3 systems: without it,
+        # apt can miss the packages of vendors that don't publish for amd64v3.
+        - name: "{{ app.name }}: add the apt source"
+          deb822_repository:
+            name: "{{ app.repo.file }}"
+            uris: "{{ app.repo.uri }}"
+            suites: "{{ app.repo.suite }}"
+            components: "{{ app.repo.components }}"
+            architectures: "{{ app_arch }}"
+            signed_by: "{{ app.repo.key }}"
+          when: app.repo is defined
+          register: app_source
+          until: app_source is succeeded
+          retries: 3
+          delay: 10
+
+        # Two sources for one repository with different keys stop apt working at
+        # all. The others may come from deb-get, or from the app's own package.
+        - name: "{{ app.name }}: set aside other sources for the same repository"
+          include_tasks:
+            file: "{{ playbook_dir }}/tasks/disable_apt_sources.yml"
+            apply:
+              tags: always
+          vars:
+            disable_match: "{{ app.repo.match }}"
+            disable_except: "{{ app.repo.file }}.sources"
+          when: app.repo is defined
+
+        - name: "{{ app.name }}: stop the package adding its own source"
+          copy:
+            content: ""
+            dest: "{{ app.repo.opt_out }}"
+            mode: "0644"
+          when: app.repo.opt_out is defined
+
+        # Only this source, so it is quick and isn't affected by other ones.
+        - name: "{{ app.name }}: refresh the apt source"
+          command: >-
+            apt-get update
+            -o Dir::Etc::sourcelist=/etc/apt/sources.list.d/{{ app.repo.file }}.sources
+            -o Dir::Etc::sourceparts=-
+            -o APT::Get::List-Cleanup=0
+            -o APT::Update::Error-Mode=any
+          when: app.repo is defined and (app_source is changed or not app_installed)
+          register: app_refresh
+          until: app_refresh is succeeded
+          retries: 3
+          delay: 10
+          changed_when: false
+
+        - name: "{{ app.name }}: install with apt"
+          apt:
+            name: "{{ app.package }}"
+          when: app.repo is defined
+          check_mode: "{{ app_dry_run or ansible_check_mode }}"
+          register: app_apt
+          until: app_apt is succeeded
+          retries: 3
+          delay: 10
+          changed_when: app_apt is changed and not app_dry_run
+
+        - name: "{{ app.name }}: install the official .deb"
+          include_tasks:
+            file: "{{ playbook_dir }}/tasks/app_deb.yml"
+            apply:
+              tags: always
+          when: app.deb is defined
+
+        - name: "{{ app.name }}: check it is fully installed"
+          command: "dpkg-query -W -f '${db:Status-Status}' {{ app.package }}"
+          register: app_after
+          changed_when: false
+          failed_when: app_after.stdout != 'installed'
+          when: not app_dry_run and not ansible_check_mode
+
+        - name: "{{ app.name }}: explain the test install"
+          debug:
+            msg: "{{ app.name }} needs systemd to install, so this only checked that apt could install it."
+          when: app_dry_run
+
+      rescue:
+        # A source that apt can't read would stop it updating anything. The next
+        # run adds it back and tries again.
+        - name: "{{ app.name }}: set aside its apt source"
+          include_tasks:
+            file: "{{ playbook_dir }}/tasks/disable_apt_sources.yml"
+            apply:
+              tags: always
+          vars:
+            disable_match: "{{ app.repo.match }}"
+          when: ansible_failed_task.name is search('refresh the apt source')
+
+        - name: "{{ app.name }}: record the failure"
+          set_fact:
+            app_failures: "{{ app_failures + [{'text': app_text, 'temporary': app_error is search(app_temporary)}] }}"
+          vars:
+            app_text: "{{ app.name }} ({{ ansible_failed_task.name | regex_replace('^.*?: ', '') }}): {{ app_error }}"
+            app_error: "{{ (app_dpkg_errors + app_messages + [ansible_failed_result.response | default('')]) | reject('equalto', '') | unique | join(' ') | default('no error shown', true) }}"
+            app_dpkg_errors: "{{ ansible_failed_result.stdout_lines | default([]) | select('search', '^dpkg: error|subprocess returned|Depends:') | map('trim') | list }}"
+            app_messages: "{{ [ansible_failed_result.stderr | default(''), ansible_failed_result.msg | default('')] | map('trim') | reject('equalto', '') | list | first | default('') | split('\n') }}"
+            app_temporary: "(?i)timed out|temporary failure|could not (resolve|connect)|not known|unreachable|connection (reset|refused|fail)|remote end closed| (429|50[0234])(:| +[a-z])|unexpected size|hash sum mismatch"

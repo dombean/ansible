@@ -1,0 +1,15 @@
+# Renames the apt source files that match `disable_match`, except the one named
+# `disable_except`, to <name>.disabled. apt ignores those, and they can be deleted
+# or renamed back.
+- name: Find apt sources to set aside
+  become: true
+  find:
+    paths: /etc/apt/sources.list.d
+    patterns: ["*.list", "*.sources"]
+    contains: "[^#]*({{ disable_match }})"
+  register: disable_found
+
+- name: Set aside apt sources
+  become: true
+  command: "mv -f {{ item | quote }} {{ (item ~ '.disabled') | quote }}"
+  loop: "{{ disable_found.files | map(attribute='path') | reject('equalto', '/etc/apt/sources.list.d/' ~ (disable_except | default(''))) | list }}"

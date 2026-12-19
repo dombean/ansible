@@ -1,0 +1,52 @@
+# Installs or updates one app from an official .deb. Included by app.yml.
+- name: Install one .deb
+  vars:
+    deb_found: "{{ deb_latest.url | default('') }}"
+    deb_version: "{{ (deb_found.split('/') | last | regex_search('[0-9]+([.][0-9]+)+') if app.latest is defined else deb_found | regex_search('[0-9]+[.][0-9]+[.][0-9]+')) | default('', true) }}"
+    deb_wanted: "{{ not app_installed or app_before.stdout.split(' ')[1] is version(deb_version, '<') }}"
+    deb_url: "{{ app.deb | replace('{version}', deb_version) | replace('{arch}', app_arch) | replace('{ubuntu}', ansible_facts.distribution_version) }}"
+    deb_file: "/tmp/{{ app.package }}_{{ deb_version }}.deb"
+  block:
+    # A "latest" link redirects to an address that contains the version.
+    - name: "{{ app.name }}: look up the latest version"
+      uri:
+        url: "{{ app.latest | default(app.deb) }}"
+        method: HEAD
+        follow_redirects: all
+        timeout: 60
+      register: deb_latest
+      until: deb_latest is succeeded
+      retries: 3
+      delay: 10
+
+    - name: "{{ app.name }}: check the version was found"
+      assert:
+        that: deb_version != ''
+        fail_msg: the latest link no longer contains a version number
+        quiet: true
+
+    - name: "{{ app.name }}: download the .deb"
+      get_url:
+        url: "{{ deb_url }}"
+        dest: "{{ deb_file }}"
+        mode: "0644"
+        timeout: 60
+      when: deb_wanted
+      register: deb_download
+      until: deb_download is succeeded
+      retries: 3
+      delay: 10
+
+    - name: "{{ app.name }}: install the .deb"
+      apt:
+        deb: "{{ deb_file }}"
+      when: deb_wanted
+      register: deb_install
+      until: deb_install is succeeded
+      retries: 3
+      delay: 10
+
+    - name: "{{ app.name }}: remove the download"
+      file:
+        path: "{{ deb_file }}"
+        state: absent

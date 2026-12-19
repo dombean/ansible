@@ -1,0 +1,38 @@
+# Installs the apps listed in vars/apps.yml, one at a time, so that one failing
+# doesn't stop the rest. Keep this last in main.yml, as it can end the playbook.
+#
+# `apply: tags: always` makes --tags work: without it, Ansible would skip the
+# tasks inside the included files.
+- name: Load the app list
+  include_vars: "{{ playbook_dir }}/vars/apps.yml"
+
+- name: Install the tool Ansible needs to write apt sources
+  become: true
+  apt:
+    name: python3-debian
+
+- name: Start the list of failed apps
+  set_fact:
+    app_failures: []
+
+- name: Install each app
+  include_tasks:
+    file: "{{ playbook_dir }}/tasks/app.yml"
+    apply:
+      tags: always
+  loop: "{{ apps }}"
+  loop_control:
+    loop_var: app
+    label: "{{ app.name }}"
+
+- name: Report apps that failed
+  debug:
+    msg: "{{ app_failures | map(attribute='text') | list }}"
+  when: app_failures | length > 0
+
+# A vendor being offline for a while (even after the retries) is only reported.
+# Anything else needs fixing here, so it fails the playbook, and CI with it.
+- name: Stop if any failure needs fixing
+  fail:
+    msg: "{{ app_failures | rejectattr('temporary') | map(attribute='text') | list }}"
+  when: app_failures | rejectattr('temporary') | list | length > 0

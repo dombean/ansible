@@ -1,0 +1,132 @@
+# Apps installed by tasks/apps.yml, from the first of these that exists: the
+# vendor's apt repository, the author's PPA, or an official .deb.
+#
+#   package        package name, used to check whether the app is installed
+#   arch           architectures the vendor publishes; others are skipped
+#   repo           apt repository: `file` is the name in sources.list.d, and
+#                  `match` is a regex that finds other source files for it; `key`
+#                  is the signing key, or its URL
+#   deb            URL of an official .deb; {version}, {arch} and {ubuntu} (such as
+#                  24.04) are filled in
+#   latest         page that redirects to the newest release, such as GitHub's
+#                  releases/latest; {version} comes from the address it leads to.
+#                  Without it, `deb` itself must be a "latest" link. Either way,
+#                  re-running the playbook installs new versions.
+#   needs_systemd  only test the install when systemd isn't running (containers)
+apps:
+  - name: Brave
+    package: brave-browser
+    arch: [amd64, arm64]
+    repo:
+      file: brave-browser-release
+      uri: https://brave-browser-apt-release.s3.brave.com
+      suite: stable
+      components: main
+      key: https://brave-browser-apt-release.s3.brave.com/brave-browser-archive-keyring.gpg
+      match: brave-browser-apt-release\.s3\.brave\.com
+
+  - name: Visual Studio Code
+    package: code
+    arch: [amd64, arm64]
+    repo:
+      file: vscode
+      uri: https://packages.microsoft.com/repos/code
+      suite: stable
+      components: main
+      key: https://packages.microsoft.com/keys/microsoft.asc
+      match: packages\.microsoft\.com/repos/(vs)?code
+
+  # Spotify changes its signing key about once a year, and the key's URL with it.
+  # If this reports NO_PUBKEY or EXPKEYSIG, copy the new URL from
+  # https://www.spotify.com/download/linux/
+  - name: Spotify
+    package: spotify-client
+    arch: [amd64]
+    repo:
+      file: spotify-client
+      uri: https://repository.spotify.com
+      suite: stable
+      components: non-free
+      key: https://download.spotify.com/debian/pubkey_5384CE82BA52C83A.asc
+      match: repository(-origin)?\.spotify\.com
+      # The package adds its own source, which would clash with ours and break
+      # apt, unless this file exists (even if empty).
+      opt_out: /etc/apt/sources.list.d/spotify.list
+
+  - name: Sound Switcher Indicator
+    package: indicator-sound-switcher
+    arch: [amd64, arm64]
+    repo:
+      file: "yktooo-ubuntu-ppa-{{ ansible_facts.distribution_release }}"
+      uri: https://ppa.launchpadcontent.net/yktooo/ppa/ubuntu
+      suite: "{{ ansible_facts.distribution_release }}"
+      components: main
+      # Fingerprint FE5D8440488C8BD1837477E273090A3B83D30268, as shown on
+      # https://launchpad.net/~yktooo/+archive/ubuntu/ppa
+      key: |
+        -----BEGIN PGP PUBLIC KEY BLOCK-----
+
+        xsFNBGY0hRMBEAC8g5pNWt+ZzPnrZUjeFmMPQVpX/WnQnZ3lkvvh25Wwv9jX1jfY
+        cJbwK2ElONO2vIfdOEtx4XWmUPAbkcsqBxMe/ybtNFT71o8r/GhxQcndWQICzjaV
+        cGk69H+gfvz3IhGzJAxosCxvbQW3FqNNdNlRKbgWY6nRsMJLzDqnuyZtU/GdyVfh
+        SmIXMaKQiCyUU5fFim2R872xvPmp7SZ0NOPvviMTkK9cjwNKL5aL5eSJHOxsCJI2
+        ngE9SNReykz45WA+1uzL5xJHMVclunVwl1rTDXLiLy4HGqdqVc5+piKKqQ/zltve
+        aAIzTh5qmlwLhIhajTFXSlqGLy0Ol5OhHkrV7iCdXhGuKWx8LBnaa/3BphqkZE0g
+        0iehIHDn4Un128RK/To9rJEwUtAFR5xpqty42ftkvaiOFGswXVRtRY1sYvCm3Pc9
+        ZNgYYC/qwDfSedbQXG5OIK4lF5vipnPhJMGI5ZggpV2xOiBqakzbTUwqdHCePV8g
+        ECO8GEWTQBhFqo+EdEQkPeAFggjxaYQLqMdGyFhB6mbxMJ9OIwq1FtlvKHcq6rn4
+        1g3cJXdsjSCmrrRbKt5C5Jfoh2khUfDcF//ozeJW+q6ZiReJVHJyAFTseUr8Ra5V
+        +UzmC2KwEvW3yFOHFbROSV8LAS+aMVVHE7bMAyaDsDDK1/DVFe3Naq/fFQARAQAB
+        zR1MYXVuY2hwYWQgUFBBIGZvciBEbWl0cnkgS2FubsLBjgQTAQoAOBYhBP5dhEBI
+        jIvRg3R34nMJCjuD0wJoBQJmNIUTAhsDBQsJCAcCBhUKCQgLAgQWAgMBAh4BAheA
+        AAoJEHMJCjuD0wJoMVIP+gMQCBtH/SPkLYy9HSqo6yaYgQPFFObgmjxnTsVTzUY3
+        pPtsJQEUmyt9BjN+perl63SLW7cwaQn8m6E8nNNG4fApBZljSaa5p493uAj0Rd6Z
+        X2s1eQ9Abq5DEmTdhDxIFOxGoLqa/ysTLN02nTkRoS73ixla4eg64Evwi+c8z5Eo
+        AtMguPpmIrIsMVgU6nluegT2AeVFJP2b/gDw2+osqmiz615UJEMsQVLr9mzoMtHs
+        /aYq9d1CxttgX9btBgkVZOhPBTSMfonaJzwrg8LorXnet3IGKk8DsUmHl2zSN2QU
+        fUUjrse/lCwROMHi0Ku2s0uGY8mOwQE0IP21J+VIwiCYKSM/KMu8SDNsQwysQ6vt
+        JOsBQpIYgc8dqJrMCM/Ji00e2QEhJgo+4nvhOdoSu1DX6jMWgX9OXN4HG4z7Cxjt
+        RqO/hoTU07Zyyh01IUR755eAf4du2gD0Fw2sZVEg5Q4Da73E2a5dP6xyTaK3RGjq
+        eVNmC/+KIOZZtkpioBLm6fa9+Q1iE0JTt/CbxZ5efUHiwYcGjiyazLle1fY4FfXP
+        y6IjpE/l4/eapGGxQeBeqOBHMVshW3OxbaZsKMhltuM/9XxWA6oGuKgW3nb5yWi3
+        Ko600wwIe5RLlpJsZdMho29G3k+cywEcREhyHf5KagOjn3IcDgo0//APhkpvvP3k
+        =5HAz
+        -----END PGP PUBLIC KEY BLOCK-----
+      match: ppa\.launchpad(content)?\.net/yktooo/ppa
+
+  - name: Bitwarden
+    package: bitwarden
+    arch: [amd64]
+    deb: https://bitwarden.com/download/?app=desktop&platform=linux&variant=deb
+
+  # The jammy build is the one Posit offers for every newer Ubuntu release.
+  - name: RStudio
+    package: rstudio
+    arch: [amd64]
+    deb: https://rstudio.org/download/latest/stable/desktop/jammy/rstudio-latest-amd64.deb
+
+  - name: Standard Notes
+    package: standard-notes
+    arch: [amd64, arm64]
+    latest: https://github.com/standardnotes/app/releases/latest
+    deb: "https://github.com/standardnotes/app/releases/download/%40standardnotes/desktop%40{version}/standard-notes-{version}-linux-{arch}.deb"
+
+  - name: VeraCrypt
+    package: veracrypt
+    arch: [amd64, arm64]
+    latest: https://github.com/veracrypt/VeraCrypt/releases/latest
+    deb: "https://github.com/veracrypt/VeraCrypt/releases/download/VeraCrypt_{version}/veracrypt-{version}-Ubuntu-{ubuntu}-{arch}.deb"
+
+  # Last, because a package that fails to configure also makes apt report an
+  # error for everything installed after it.
+  - name: Proton VPN
+    package: proton-vpn-gnome-desktop
+    arch: [amd64, arm64]
+    needs_systemd: true
+    repo:
+      file: protonvpn-stable
+      uri: https://repo.protonvpn.com/debian
+      suite: stable
+      components: main
+      key: https://repo.protonvpn.com/debian/public_key.asc
+      match: repo\.protonvpn\.com

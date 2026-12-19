@@ -1,0 +1,27 @@
+# Updates apt's package lists. If that fails, one of the apps' sources may be the
+# cause (an expired key, an old source from deb-get, or a vendor that is offline),
+# so try again without them. tasks/apps.yml adds them back.
+- name: Update APT
+  become: true
+  block:
+    - name: Update package lists
+      apt:
+        force_apt_get: true
+        update_cache: true
+
+  rescue:
+    - name: Load the app list
+      include_vars: "{{ playbook_dir }}/vars/apps.yml"
+
+    - name: Set aside the apps' sources
+      include_tasks:
+        file: "{{ playbook_dir }}/tasks/disable_apt_sources.yml"
+        apply:
+          tags: always
+      vars:
+        disable_match: "{{ apps | selectattr('repo', 'defined') | map(attribute='repo.match') | join('|') }}"
+
+    - name: Update package lists without them
+      apt:
+        force_apt_get: true
+        update_cache: true

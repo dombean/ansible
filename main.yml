@@ -1,19 +1,27 @@
+# To run only part of this, use its tag, for example `--tags apps`. CI runs each
+# tag as a separate job, so add any new tag to .github/workflows/ci.yml too.
 - hosts: localhost
   vars_files:
     - secrets.yml
   pre_tasks:
-    - name: Update APT
-      become: true
-      apt:
-        force_apt_get: true
-        update_cache: true
-        state: present
+    - import_tasks: tasks/update_apt.yml
+      tags: always
 
   tasks:
-    - include_tasks: tasks/core_setup.yml
-    - include_tasks: tasks/miniconda.yml
-    - include_tasks: tasks/r.yml
-    - include_tasks: tasks/desktop.yml
-    - include_tasks: tasks/dotfiles.yml
-    - include_tasks: tasks/rust.yml
-    - include_tasks: tasks/deb_get.yml
+    - import_tasks: tasks/core_setup.yml
+      tags: core
+    - import_tasks: tasks/latex.yml
+      tags: latex
+    - import_tasks: tasks/miniconda.yml
+      tags: r
+    - import_tasks: tasks/r.yml
+      tags: r
+    - import_tasks: tasks/desktop.yml
+      tags: core
+    - import_tasks: tasks/dotfiles.yml
+      tags: tools
+    - import_tasks: tasks/rust.yml
+      tags: tools
+    # Keep this last: it ends the playbook if an app needs attention.
+    - import_tasks: tasks/apps.yml
+      tags: apps
