@@ -1,0 +1,5 @@
+# Large download (over 600 MB), so CI runs it as a separate job.
+- name: Installing LaTex
+  become: true
+  apt:
+    name: ["texlive-latex-extra", "texlive-fonts-extra", "texlive-xetex"]

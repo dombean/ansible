@@ -1,13 +1,21 @@
-- name: Download Miniconda
-  get_url:
-    url: https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh
-    dest: /tmp/install_miniconda.sh
-    mode: "0755"
+- name: Check whether Miniconda is already installed
+  stat:
+    path: "{{ ansible_facts.env.HOME }}/.miniconda3/bin/conda"
+  register: miniconda
 
+# The installer refuses to run over an existing folder.
 - name: Install Miniconda
-  command: bash /tmp/install_miniconda.sh -b -p {{ ansible_env.HOME}}/.miniconda3
+  when: not miniconda.stat.exists
+  block:
+    - name: Download Miniconda
+      get_url:
+        url: https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh
+        dest: /tmp/install_miniconda.sh
 
-- name: Remove Miniconda Installer
-  file:
-    state: absent
-    path: /tmp/install_miniconda.sh
+    - name: Run the Miniconda installer
+      command: bash /tmp/install_miniconda.sh -b -p {{ ansible_facts.env.HOME }}/.miniconda3
+
+    - name: Remove Miniconda Installer
+      file:
+        state: absent
+        path: /tmp/install_miniconda.sh
