@@ -116,6 +116,8 @@ brew install --cask claude                    # Claude AI desktop app
 brew install --cask chatgpt                   # ChatGPT desktop app
 brew install --cask discord                   # Voice and text chat
 brew install --cask zoom                      # Video calls
+brew install --cask microsoft-teams           # Chat and video calls
+brew install --cask microsoft-office          # Word, Excel, PowerPoint and Outlook
 brew install --cask localsend                 # Shares files with nearby devices
 brew install --cask transmission              # BitTorrent client
 brew install --cask shottr                    # Screenshot tool
