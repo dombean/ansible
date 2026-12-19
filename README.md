@@ -1,9 +1,8 @@
 # 🖥️ Personal macOS, Ubuntu & Windows Machine Setup
 
 ![CI](https://github.com/dombean/ansible/actions/workflows/ci.yml/badge.svg)
-![ShellCheck](https://github.com/dombean/ansible/actions/workflows/shellcheck.yml/badge.svg)
+![Checks](https://github.com/dombean/ansible/actions/workflows/checks.yml/badge.svg)
 ![LazyVim Scripts](https://github.com/dombean/ansible/actions/workflows/lazyvim.yml/badge.svg)
-![Ansible Syntax](https://github.com/dombean/ansible/actions/workflows/ansible-syntax.yml/badge.svg)
 
 This repository automates the setup of my personal machines, complete with my
 preferred dotfiles. On macOS, a Homebrew script installs my tooling; on Ubuntu,
@@ -448,21 +447,18 @@ only checks that it could be installed.
 > The `VAULT_PASS` secret must be configured in the repository's
 > **Settings → Secrets and variables → Actions** for the build to succeed.
 
-### 🐚 ShellCheck
+### ✅ Checks
 
-The `.github/workflows/shellcheck.yml` workflow lints the repository's shell
-scripts (`setup.sh`, `entrypoint.sh`, `download_appimages.sh`, and the
-`mac_scripts/` scripts) with `shellcheck --severity=warning`. It runs whenever
-one of those scripts changes. The LazyVim shell scripts are linted separately
-by `lazyvim.yml`, and the Vault-encrypted `generate_ssh_github.sh` is skipped.
+`check.sh` checks this repository without needing the vault password:
 
-### 📐 Ansible Syntax
+| Command | What it does | Needs |
+|---|---|---|
+| `./check.sh` | Lints the scripts, checks the playbook's syntax, that CI runs every task, that the README's links work, and that no secrets are exposed | `shellcheck`, `ansible` |
+| `./check.sh packages` | Checks that every Ubuntu package still exists in both supported Ubuntu versions | `ansible`, Docker |
+| `./check.sh run apps` | Runs one part of the playbook twice in a new container, without my dotfiles | Docker |
 
-The `.github/workflows/ansible-syntax.yml` workflow runs
-`ansible-playbook --syntax-check` over `main.yml` and the task files it includes
-whenever they change, including on pull requests. It is a quick check that needs
-no vault password: it works on a temporary copy of the playbook with the
-encrypted `secrets.yml` left out.
+The `.github/workflows/checks.yml` workflow runs the first two on every push and pull
+request, and every Monday.
 
 ### 🤖 Dependabot
 
@@ -476,6 +472,7 @@ encrypted `secrets.yml` left out.
 - `generate_ssh_github.sh`: Script to generate an SSH key and add it to GitHub (encrypted with Ansible Vault).
 - `setup.sh`: Bash script to install Ansible on Ubuntu, clone this repository and run the playbook.
 - `download_appimages.sh`: Script to download the Bitwarden CLI on Ubuntu, with steps for adding pCloud.
+- `check.sh`: Checks this repository; run it before committing.
 - `main.yml`: Main Ansible playbook that automates the setup of the Ubuntu machine.
 - `tasks/`: Ansible task files used by `main.yml` (core setup, fonts, LaTeX, Miniconda, desktop, dotfiles, Rust tools, apps).
 - `vars/apps.yml`: The apps to install, with their official sources.
@@ -493,7 +490,6 @@ encrypted `secrets.yml` left out.
 - `lazyvim/nvim/lua/plugins/`: Custom LazyVim plugin specs copied into the Neovim config.
 - `lazyvim/keymaps-snippet.lua`: Auto-centring cursor keymaps appended to `keymaps.lua`.
 - `.github/workflows/ci.yml`: CI that builds the Docker image and runs the Ansible playbook in it.
-- `.github/workflows/shellcheck.yml`: CI that lints the repository's shell scripts with ShellCheck.
-- `.github/workflows/ansible-syntax.yml`: CI that syntax-checks the Ansible playbook and tasks.
+- `.github/workflows/checks.yml`: CI that runs `check.sh`.
 - `.github/workflows/lazyvim.yml`: CI that lints and smoke-tests the LazyVim installers.
 - `.github/dependabot.yml`: Weekly Dependabot updates for GitHub Actions versions.
