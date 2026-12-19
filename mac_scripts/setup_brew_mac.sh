@@ -101,6 +101,7 @@ brew install --cask helium-browser            # Chromium-based web browser
 brew install --cask brave-browser             # Brave web browser
 brew install --cask raycast                   # Productivity launcher
 brew install --cask spotify                   # Music streaming application
+# Using Rift for now instead of AeroSpace (don't run both)
 # brew install --cask nikitabobko/tap/aerospace # Tiling window manager
 brew install acsandmann/tap/rift              # Tiling window manager
 brew install --cask protonvpn                 # VPN client
