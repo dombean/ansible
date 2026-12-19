@@ -2,8 +2,8 @@
 set -euo pipefail
 
 # Install LazyVim on Ubuntu with a set of personal customisations.
-# Uses apt-get for packages where possible; lazygit and the Nerd Font are
-# fetched from upstream releases since they aren't in the apt repositories.
+# Uses apt-get for packages where possible; Neovim, lazygit and the Nerd Font
+# are fetched from upstream releases (apt's Neovim is usually too old).
 # Clones the LazyVim starter, then layers on the custom plugin/keymap files
 # that live alongside this script.
 
@@ -14,19 +14,12 @@ NVIM_STATE="$HOME/.local/state/nvim"
 NVIM_CACHE="$HOME/.cache/nvim"
 TIMESTAMP="$(date +%Y%m%d-%H%M%S)"
 
-# apt's default Neovim is frequently too old for LazyVim (which needs >= 0.9.0),
-# so pull a current build from the official Neovim PPA.
-echo "==> Adding the Neovim PPA"
-sudo apt-get update
-sudo apt-get install -y software-properties-common
-sudo add-apt-repository -y ppa:neovim-ppa/unstable
-
-echo "==> Installing Neovim and LazyVim dependencies (apt-get)"
+echo "==> Installing LazyVim dependencies (apt-get)"
 sudo apt-get update
 # build-essential provides the C compiler nvim-treesitter needs; the rest are
 # LazyVim's recommended tools that exist in the apt repositories.
 sudo apt-get install -y \
-  neovim git curl unzip build-essential fontconfig \
+  git curl unzip build-essential fontconfig \
   ripgrep fd-find fzf
 
 # LazyVim/Telescope look for `fd`, but Ubuntu ships the binary as `fdfind`.
@@ -42,6 +35,23 @@ case "$(uname -m)" in
   aarch64 | arm64) LG_ARCH="arm64" ;;
   *) LG_ARCH="" ;;
 esac
+
+# Install the latest stable Neovim from its official release. LazyVim and its
+# plugins need a newer version than apt has, and the Neovim PPA doesn't publish
+# every package for Ubuntu 26.04's amd64v3 systems.
+if [ -z "$LG_ARCH" ]; then
+  echo "ERROR: Neovim has no official build for $(uname -m)." >&2
+  exit 1
+fi
+echo "==> Installing Neovim from GitHub releases"
+NVIM_BUILD="nvim-linux-${LG_ARCH}"
+curl -fsSLo "/tmp/${NVIM_BUILD}.tar.gz" \
+  "https://github.com/neovim/neovim/releases/latest/download/${NVIM_BUILD}.tar.gz"
+sudo rm -rf "/opt/${NVIM_BUILD}"
+sudo tar -xzf "/tmp/${NVIM_BUILD}.tar.gz" --no-same-owner -C /opt
+sudo ln -sfn "/opt/${NVIM_BUILD}/bin/nvim" /usr/local/bin/nvim
+rm -f "/tmp/${NVIM_BUILD}.tar.gz"
+/usr/local/bin/nvim --version | sed -n 1p
 
 # lazygit isn't in the apt repos; install the latest release binary.
 if ! command -v lazygit >/dev/null 2>&1; then
@@ -63,7 +73,7 @@ fi
 
 # Nerd Font (not in apt): install JetBrainsMono Nerd Font for the current user.
 FONT_DIR="$HOME/.local/share/fonts"
-if ! find "$FONT_DIR" -iname 'JetBrainsMono*Nerd*' 2>/dev/null | grep -q .; then
+if [ -z "$(find "$FONT_DIR" -iname 'JetBrainsMono*Nerd*' -print -quit 2>/dev/null)" ]; then
   echo "==> Installing JetBrainsMono Nerd Font"
   mkdir -p "$FONT_DIR"
   if curl -fsSLo /tmp/JetBrainsMono.zip \
