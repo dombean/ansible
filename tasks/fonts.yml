@@ -1,0 +1,32 @@
+# The fonts my dotfiles use: SourceCodePro (i3, urxvt), JetBrainsMono (Rofi) and
+# Hack (Dunst). To update them, delete the folder and run this again.
+- name: Install the tools fonts need
+  become: true
+  apt:
+    name: ["fontconfig", "xz-utils"]
+
+- name: Create the font folders
+  become: true
+  file:
+    path: "/usr/local/share/fonts/nerd-fonts/{{ item }}"
+    state: directory
+    mode: "0755"
+  loop: &nerd_fonts ["SourceCodePro", "JetBrainsMono", "Hack"]
+
+- name: Download the latest Nerd Fonts
+  become: true
+  unarchive:
+    src: "https://github.com/ryanoasis/nerd-fonts/releases/latest/download/{{ item }}.tar.xz"
+    dest: "/usr/local/share/fonts/nerd-fonts/{{ item }}"
+    remote_src: true
+    creates: "/usr/local/share/fonts/nerd-fonts/{{ item }}/README.md"
+  loop: *nerd_fonts
+  register: nerd_fonts
+  until: nerd_fonts is succeeded
+  retries: 3
+  delay: 10
+
+- name: Refresh the font list
+  become: true
+  command: fc-cache -f
+  when: nerd_fonts is changed

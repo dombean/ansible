@@ -10,6 +10,8 @@
   tasks:
     - import_tasks: tasks/core_setup.yml
       tags: core
+    - import_tasks: tasks/fonts.yml
+      tags: core
     - import_tasks: tasks/latex.yml
       tags: latex
     - import_tasks: tasks/miniconda.yml

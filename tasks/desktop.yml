@@ -1,22 +1,29 @@
-- name: Ranger Desktop Entry
+- name: Yazi Desktop Entry
   become: true
-  shell:
-    cmd: |
-      cat > /usr/share/applications/ranger.desktop <<EOL
+  copy:
+    dest: /usr/share/applications/yazi.desktop
+    mode: "0644"
+    content: |
       [Desktop Entry]
       Type=Application
-      Name=ranger
-      Comment=Launches the ranger file manager
+      Name=Yazi
+      Comment=Terminal file manager
       Icon=utilities-terminal
       Terminal=false
-      Exec=urxvt -e ranger
-      Categories=ConsoleOnly;System;FileTools;FileManager
+      Exec=ghostty -e yazi %f
+      Categories=System;FileTools;FileManager;
       MimeType=inode/directory;
-      Keywords=File;Manager;Browser;Explorer;Vi;Vim;Python
-      EOL
+      Keywords=File;Manager;Browser;Explorer;Vi;Vim;
 
-- name: Ranger Inode
-  shell: xdg-mime default ranger.desktop inode/directory
+- name: Open folders with Yazi
+  shell: xdg-mime default yazi.desktop inode/directory
+
+# Yazi replaced Ranger.
+- name: Remove the old Ranger desktop entry
+  become: true
+  file:
+    path: /usr/share/applications/ranger.desktop
+    state: absent
 
 - name: RStudio Desktop Entry
   become: true
@@ -32,3 +39,48 @@
       Categories=Development;IDE;
       MimeType=text/x-r-source;text/x-r;text/x-R;text/x-r-doc;text/x-r-sweave;text/x-r-markdown;text/x-r-html;text/x-r-presentation;application/x-r-data;application/x-r-project;text/x-r-history;text/x-r-profile;text/x-tex;text/x-markdown;text/html;text/css;text/javascript;text/x-chdr;text/x-csrc;text/x-c++hdr;text/x-c++src;
       EOL
+
+# The lock program comes with my dotfiles. i3 also uses it for its own shortcuts
+# and idle lock, but only a system service can lock the screen before suspending.
+- name: Lock the screen on suspend
+  become: true
+  copy:
+    dest: /etc/systemd/system/i3lock.service
+    mode: "0644"
+    content: |
+      [Unit]
+      Description=Lock the screen before suspending
+      Before=sleep.target
+
+      [Service]
+      User={{ ansible_facts.user_id }}
+      Type=forking
+      Environment=DISPLAY=:0
+      ExecStart={{ ansible_facts.env.HOME }}/.config/i3/scripts/i3lock_fancy_rapid 5 5
+
+      [Install]
+      WantedBy=sleep.target
+  register: lock_service
+
+- name: Create the folder for services that run before sleep
+  become: true
+  file:
+    path: /etc/systemd/system/sleep.target.wants
+    state: directory
+    mode: "0755"
+
+# The same as `systemctl enable`, but it also works in CI's container.
+- name: Turn on lock on suspend
+  become: true
+  file:
+    src: /etc/systemd/system/i3lock.service
+    dest: /etc/systemd/system/sleep.target.wants/i3lock.service
+    state: link
+    force: true
+  register: lock_enabled
+
+- name: Reload systemd
+  become: true
+  systemd_service:
+    daemon_reload: true
+  when: (lock_service is changed or lock_enabled is changed) and '/run/systemd/system' is directory
