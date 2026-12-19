@@ -53,14 +53,9 @@ password to hand for step 3.
    new terminal afterwards. If `brew` is not found, see
    [Troubleshooting](#-troubleshooting).
 
-3. Generate an SSH key and add it to my GitHub account. Ansible is only needed
-   on a Mac to decrypt this script:
-
-    ```bash
-    brew install ansible
-    ```
-
-   Then follow [Running the SSH key script](#running-the-ssh-key-script).
+3. Generate an SSH key and add it to my GitHub account: follow
+   [Running the SSH key script](#running-the-ssh-key-script). Step 2 installed
+   Ansible, which decrypts that script.
 
 4. Clone my dotfiles and link them. The installer uses GNU Stow, picks the right
    packages for macOS and never overwrites an existing file:

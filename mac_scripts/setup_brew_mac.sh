@@ -58,11 +58,23 @@ brew install font-symbols-only-nerd-font          # Symbol font for terminal
 brew install --cask font-sauce-code-pro-nerd-font # Nerd font for coding
 brew install --cask font-arimo                    # Arimo font
 brew install --cask font-fira-code                # Fira Code font
+brew install --cask font-fira-code-nerd-font      # Fira Code with icons
+brew install --cask font-hack-nerd-font           # Hack with icons
 brew install stow                                 # GNU Stow for managing dotfiles
 brew install openjdk                              # OpenJDK Java Development Kit
 brew install awscli                               # AWS Command Line Interface
 brew install mac-mouse-fix                        # Mouse Tool for macOS for better mouse behaviour
 brew install ouch                                 # Multi-Format Archive Tool
+brew install ansible                              # Automation tool (also decrypts this repo's vault files)
+brew install uv                                   # Fast Python package and project manager
+brew install pipx                                 # Runs Python command-line tools in their own environments
+brew install poetry                               # Python packaging and dependency manager
+brew install shellcheck                           # Linter for shell scripts
+brew install shfmt                                # Formatter for shell scripts
+brew install git-filter-repo                      # Rewrites git history
+brew install vhs                                  # Records terminal sessions as GIFs or videos
+brew install aspell                               # Command-line spell checker
+brew install exiftool                             # Reads and edits file metadata
 
 # Install GPG and pinentry
 brew install pinentry-mac gpg2 gnupg # For secure encryption and signing
@@ -73,8 +85,9 @@ brew install --cask alt-tab                   # Window manager to switch between
 brew install --cask hiddenbar                 # Menu bar organization
 brew install --cask devtoys                   # Developer toolbox
 brew install --cask miniconda                 # Python environment manager
-brew install --cask veracrypt                 # Disk encryption tool
+brew install --cask veracrypt-fuse-t          # Disk encryption tool (needs no kernel extension)
 brew install --cask betterdisplay             # Display management tool
+brew install --cask display-pilot             # BenQ Display Pilot 2 monitor controls
 brew install --cask latest                    # App update checker
 brew install --cask ghostty                   # Terminal emulator
 brew install --cask vlc                       # Media player
@@ -99,6 +112,16 @@ brew install --cask standard-notes            # Standard Notes app
 brew install --cask plex                      # Plex media server app
 brew install --cask keka                      # File archiver for macOS
 brew install --cask mole-app                  # Disk cleaner and app optimiser
+brew install --cask claude                    # Claude AI desktop app
+brew install --cask chatgpt                   # ChatGPT desktop app
+brew install --cask discord                   # Voice and text chat
+brew install --cask zoom                      # Video calls
+brew install --cask localsend                 # Shares files with nearby devices
+brew install --cask transmission              # BitTorrent client
+brew install --cask shottr                    # Screenshot tool
+brew install --cask gcloud-cli                # Google Cloud command-line tools
+brew install --cask rar                       # RAR archiver
+brew install --cask radix                     # Disk space analyser
 
 # Link my dotfiles (Neovim is set up by lazyvim/install_lazyvim_mac.sh)
 if [ -x "$DOTFILES_DIR/install.sh" ]; then
