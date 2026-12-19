@@ -37,4 +37,5 @@ jobs:
             entrypoint.sh \
             download_appimages.sh \
             mac_scripts/setup_brew_mac.sh \
+            mac_scripts/check_brew.sh \
             "mac_scripts/open_yazi.app/Contents/MacOS/open_yazi.sh"

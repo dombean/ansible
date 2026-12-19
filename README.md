@@ -80,7 +80,12 @@ password to hand for step 3.
     ./lazyvim/install_lazyvim_mac.sh
     ```
 
-6. Manually install [Aliento](https://inchman.gumroad.com/l/Aliento).
+6. Install the apps Homebrew doesn't have, from their own sites:
+
+    - [Aliento](https://inchman.gumroad.com/l/Aliento)
+    - [Exodus](https://www.exodus.com/download/): a crypto wallet, so only ever
+      download it from there
+    - [pCloud Drive](https://www.pcloud.com/how-to-install-pcloud-drive-mac-os.html)
 
 7. Optional: copy the app that opens the Yazi file manager in Ghostty. It relies
    on the `y` shell command being available in zsh:
@@ -88,6 +93,17 @@ password to hand for step 3.
     ```bash
     cp -R ~/ansible/mac_scripts/open_yazi.app /Applications/
     ```
+
+### 🔍 Keeping the App List Up to Date
+
+Run this now and then to compare the Mac with `setup_brew_mac.sh`:
+
+```bash
+./mac_scripts/check_brew.sh
+```
+
+It lists packages that Homebrew has renamed or retired, apps installed on the Mac
+but missing from the script, and the other way round. It never changes anything.
 
 ### ⌨️ Keyboard Configuration
 
@@ -468,6 +484,7 @@ encrypted `secrets.yml` left out.
 - `secrets.yml`: Encrypted file containing sensitive information, managed with Ansible Vault.
 - `mac_scripts/`: Folder containing scripts for macOS.
 - `mac_scripts/setup_brew_mac.sh`: Bash script to set up Homebrew, install my tools and link my dotfiles on macOS.
+- `mac_scripts/check_brew.sh`: Compares what's installed on the Mac with `setup_brew_mac.sh`.
 - `mac_scripts/open_yazi.app`: Small macOS app that opens the Yazi file manager in Ghostty.
 - `lazyvim/`: Folder with LazyVim installers and shared Neovim config.
 - `lazyvim/install_lazyvim_mac.sh`: Installs Neovim + LazyVim + customisations on macOS via Homebrew.

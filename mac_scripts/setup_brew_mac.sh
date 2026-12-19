@@ -122,7 +122,6 @@ brew install --cask localsend                 # Shares files with nearby devices
 brew install --cask transmission              # BitTorrent client
 brew install --cask shottr                    # Screenshot tool
 brew install --cask gcloud-cli                # Google Cloud command-line tools
-brew install --cask rar                       # RAR archiver
 brew install --cask radix                     # Disk space analyser
 
 # Link my dotfiles (Neovim is set up by lazyvim/install_lazyvim_mac.sh)
