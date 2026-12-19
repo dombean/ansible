@@ -186,8 +186,7 @@ Vault password to hand.
     |---|---|
     | `core` | Everyday apps, i3, zsh, lazygit, Ghostty, fonts and locking on suspend |
     | `latex` | LaTeX (over 600 MB to download) |
-    | `r` | Miniconda and R |
-    | `tools` | My dotfiles, Rust, Yazi and fd |
+    | `tools` | My dotfiles, Miniconda, Rust, Yazi and fd |
     | `apps` | Brave, VS Code, Claude, ChatGPT and the other apps below |
 
 2. Log out and back in so the shell change takes effect.
@@ -219,7 +218,7 @@ One failing doesn't stop the others, and the run ends by listing any that failed
 | Apps | How they update |
 |---|---|
 | Brave, VS Code, Claude Desktop, Claude Code, ChatGPT, Spotify, Sound Switcher, Proton VPN | With the rest of Ubuntu (`apt upgrade`) |
-| Bitwarden, RStudio, Standard Notes, VeraCrypt | Re-run the playbook: `./setup.sh --tags apps` |
+| Bitwarden, Standard Notes, VeraCrypt | Re-run the playbook: `./setup.sh --tags apps` |
 
 These used to come from `deb-get`, which the playbook no longer needs. If
 `dpkg -S "$(command -v deb-get)"` names a package, remove it with
@@ -431,7 +430,7 @@ Actions, so a broken playbook is caught before it ever reaches a real machine.
 
 | Trigger | What runs |
 |---|---|
-| A push to `main` that changes the playbook or the Docker image | Each tag (`core`, `latex`, `r`, `tools`, `apps`) as its own job, all at the same time |
+| A push to `main` that changes the playbook or the Docker image | Each tag (`core`, `latex`, `tools`, `apps`) as its own job, all at the same time |
 | Every Monday, or started by hand from the **Actions** tab | The whole playbook in one go |
 
 Separate jobs are quicker and show which part broke. The weekly run catches parts
@@ -478,7 +477,7 @@ encrypted `secrets.yml` left out.
 - `setup.sh`: Bash script to install Ansible on Ubuntu, clone this repository and run the playbook.
 - `download_appimages.sh`: Script to download the Bitwarden CLI on Ubuntu, with steps for adding pCloud.
 - `main.yml`: Main Ansible playbook that automates the setup of the Ubuntu machine.
-- `tasks/`: Ansible task files used by `main.yml` (core setup, fonts, LaTeX, Miniconda, R, desktop, dotfiles, Rust tools, apps).
+- `tasks/`: Ansible task files used by `main.yml` (core setup, fonts, LaTeX, Miniconda, desktop, dotfiles, Rust tools, apps).
 - `vars/apps.yml`: The apps to install, with their official sources.
 - `README.md`: Documentation for the repository.
 - `Dockerfile`: Dockerfile for building a Docker image of the setup (used locally and by CI).

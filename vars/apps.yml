@@ -166,12 +166,6 @@ apps:
     arch: [amd64]
     deb: https://bitwarden.com/download/?app=desktop&platform=linux&variant=deb
 
-  # The jammy build is the one Posit offers for every newer Ubuntu release.
-  - name: RStudio
-    package: rstudio
-    arch: [amd64]
-    deb: https://rstudio.org/download/latest/stable/desktop/jammy/rstudio-latest-amd64.deb
-
   - name: Standard Notes
     package: standard-notes
     arch: [amd64, arm64]

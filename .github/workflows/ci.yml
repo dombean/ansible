@@ -36,7 +36,7 @@ jobs:
       matrix:
         # Pushes run each part of main.yml (by tag) as its own parallel job. The
         # weekly and manual runs use "all": the whole playbook, in order.
-        tags: ${{ fromJSON(github.event_name == 'push' && '["core", "latex", "r", "tools", "apps"]' || '["all"]') }}
+        tags: ${{ fromJSON(github.event_name == 'push' && '["core", "latex", "tools", "apps"]' || '["all"]') }}
     steps:
       - uses: actions/checkout@v7
 

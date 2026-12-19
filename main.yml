@@ -15,9 +15,7 @@
     - import_tasks: tasks/latex.yml
       tags: latex
     - import_tasks: tasks/miniconda.yml
-      tags: r
-    - import_tasks: tasks/r.yml
-      tags: r
+      tags: tools
     - import_tasks: tasks/desktop.yml
       tags: core
     - import_tasks: tasks/dotfiles.yml
