@@ -184,18 +184,19 @@ Vault password to hand.
 
     | Tag | What it installs |
     |---|---|
-    | `core` | Everyday apps, i3, zsh, lazygit and Ghostty |
+    | `core` | Everyday apps, i3, zsh, lazygit, Ghostty, fonts and locking on suspend |
     | `latex` | LaTeX (over 600 MB to download) |
     | `r` | Miniconda and R |
     | `tools` | My dotfiles, Rust, Yazi and fd |
-    | `apps` | Brave, VS Code, Spotify and the other apps below |
+    | `apps` | Brave, VS Code, Claude, ChatGPT and the other apps below |
 
 2. Log out and back in so the shell change takes effect.
 
 3. Generate an SSH key and add it to my GitHub account: see
    [Running the SSH key script](#running-the-ssh-key-script).
 
-4. Download the pCloud AppImage and the Bitwarden CLI into `~/Applications`:
+4. Download the Bitwarden CLI into `~/Applications`. The script then says how to
+   add pCloud, which has to be downloaded by hand:
 
     ```bash
     ./download_appimages.sh
@@ -217,7 +218,7 @@ One failing doesn't stop the others, and the run ends by listing any that failed
 
 | Apps | How they update |
 |---|---|
-| Brave, VS Code, Spotify, Sound Switcher, Proton VPN | With the rest of Ubuntu (`apt upgrade`) |
+| Brave, VS Code, Claude Desktop, Claude Code, ChatGPT, Spotify, Sound Switcher, Proton VPN | With the rest of Ubuntu (`apt upgrade`) |
 | Bitwarden, RStudio, Standard Notes, VeraCrypt | Re-run the playbook: `./setup.sh --tags apps` |
 
 These used to come from `deb-get`, which the playbook no longer needs. If
@@ -475,9 +476,9 @@ encrypted `secrets.yml` left out.
 - `entrypoint.sh`: Script that serves as the starting point for the Docker container.
 - `generate_ssh_github.sh`: Script to generate an SSH key and add it to GitHub (encrypted with Ansible Vault).
 - `setup.sh`: Bash script to install Ansible on Ubuntu, clone this repository and run the playbook.
-- `download_appimages.sh`: Script to download the pCloud AppImage and Bitwarden CLI on Ubuntu.
+- `download_appimages.sh`: Script to download the Bitwarden CLI on Ubuntu, with steps for adding pCloud.
 - `main.yml`: Main Ansible playbook that automates the setup of the Ubuntu machine.
-- `tasks/`: Ansible task files used by `main.yml` (core setup, LaTeX, Miniconda, R, desktop, dotfiles, Rust tools, apps).
+- `tasks/`: Ansible task files used by `main.yml` (core setup, fonts, LaTeX, Miniconda, R, desktop, dotfiles, Rust tools, apps).
 - `vars/apps.yml`: The apps to install, with their official sources.
 - `README.md`: Documentation for the repository.
 - `Dockerfile`: Dockerfile for building a Docker image of the setup (used locally and by CI).
