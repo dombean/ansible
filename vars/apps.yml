@@ -94,6 +94,73 @@ apps:
         -----END PGP PUBLIC KEY BLOCK-----
       match: ppa\.launchpad(content)?\.net/yktooo/ppa
 
+  # Anthropic publishes the key's fingerprint for both apps:
+  # 31DDDE24DDFAB679F42D7BD2BAA929FF1A7ECACE
+  # https://code.claude.com/docs/en/desktop-linux
+  - name: Claude Desktop
+    package: claude-desktop
+    arch: [amd64, arm64]
+    repo:
+      file: claude-desktop
+      uri: https://downloads.claude.ai/claude-desktop/apt/stable
+      suite: stable
+      components: main
+      key: https://downloads.claude.ai/claude-desktop/key.asc
+      match: downloads\.claude\.ai/claude-desktop/
+
+  - name: Claude Code
+    package: claude-code
+    arch: [amd64, arm64]
+    repo:
+      file: claude-code
+      uri: https://downloads.claude.ai/claude-code/apt/stable
+      suite: stable
+      components: main
+      key: https://downloads.claude.ai/keys/claude-code.asc
+      match: downloads\.claude\.ai/claude-code/
+
+  # OpenAI only ships its key inside the package, so this is copied from there.
+  # The package would add this same source itself, but leaves ours alone.
+  # https://learn.chatgpt.com/docs/linux/linux-app
+  - name: ChatGPT
+    package: chatgpt
+    arch: [amd64, arm64]
+    repo:
+      file: chatgpt
+      uri: https://persistent.oaistatic.com/codex-app-prod/linux/deb
+      suite: stable
+      components: main
+      key: |
+        -----BEGIN PGP PUBLIC KEY BLOCK-----
+
+        mQINBGpypFUBEACi1Vvzq9pIpA6lj7chbqELuxJtVuzUzxrasa6ZU0yF4yhq7jf8
+        3YkJRHwbezBKeQyzJ5lkX0EhXS8aXxUhMAm3PFpAlwcInfKzmV7atJwvaxIw6Rmd
+        GYe9fBWKjTN/SmPIjtyxrTznZY97+TfD1AeGZpLaJ8fsnhrC+HkiN2TACiTocgpe
+        hFiP0OWK7mWZeTWnY2scpIYXP1Ro7nQv4KacmY4JacTQ7m/HM0Qej/3olhuEv2Cw
+        lMVWw57/oHhmTllfLDQOogFQyIVqaaR98y/Eu6cAabSfcsqAAZ2A8vfHYD27z28J
+        vLO2PZEJd5ThlnX4Zqv0eIpZdBj//8Sl/MSqTshFZ1NDsRoqwdqw284X5MpnOJ4k
+        4Sc2Se8tJxt/nCeibH3dJ504Fb1X/mnOqhCAQ6pVJz4RB5HRlFPSkxVPyag1v1m/
+        7T4vie+OR4eqFQNz6mudrOoMmeVIfyL5fbe4cOr4fk/FyvEE2xMgkFatPqXn7vM9
+        og+zremPCfwRAFpBPyX74VowFY7llcdaj/w8K5T8PzM14Hb3E4ZKizMluKmTvTq9
+        WE1/eSQJLLQqXD5VmtmdUaC/VyE/1ZlIxcA1LWqvEQ327UXREvX/nHsrkKrl956W
+        jzkiHFUTsD1NJ0dMfs+csOt8Furb5jZj+HsMmCm9jLdfz5b/4WKLPbvxIwARAQAB
+        tBZDb2RleCBMaW51eCBSZXBvc2l0b3J5iQJOBBMBCgA4FiEEO/oOSui4zBai2bpo
+        SjtKVmxGYOQFAmpypFUCGwMFCwkIBwIGFQoJCAsCBBYCAwECHgECF4AACgkQSjtK
+        VmxGYOSuXA/+Pmz3sIDoUUZtwIeUmWzuIU7mW3cCcyG4VAHGHG+CLHtzqzKHK6dE
+        aAt7QP3ivz1Zg1KJ+V6Il4UZATUWQKmYVyqGpDuD9RWpTepDzO5ZLbfaAgks86mV
+        q2L+nwf6GbF12G2NY1ad5aAr57yLZ5hDAo6F3mhbFL2ilgnRBlF1S2vYn6Dei1tx
+        B7Il33HZAN/3cljwDhu+g2Cg9xuuexX8ZBMNIcjj10hJzgQ7YvO2SqhuzF0dF4B2
+        rMm93Ga+WoSAaMtcsUTC3t/zjE4rAf2b0OCWtnyq/JXcazvI3PorgUuq4hOChLrr
+        OrzaBay+RPIapAPw3mn6auegqQ8J4edJ2yVyeChKC6lofbxg7nLtVRFA/inHxs9u
+        8vndyTF4cwfsl9lN8mMBpAYv0/1NQjY1T34WR2uFnYfiIRMuOUv8isGwjrutbBwg
+        8kbuJFTq1MuPReGzpejpBdwqwEhVunnPColdkhscFyq0zGUt8Nf203c8R/HHD89N
+        5fLCKuUrZsJ0u91G+wO72yPilxhsiCNnOyKJpKmiayS4KKoKXdjiQhk/TWVvAWVt
+        zIbf+k5uKIdBAqv21wTrmxPm17GXPIiATrft9ZofRqPgBKBWHlZqfZ6cJ1qiE3iF
+        Srg6CUkPF3ugeHbwrcbrFJ1o6OJPFCn5+H5zzlTRIZ/isRKAaOxe5po=
+        =sGHe
+        -----END PGP PUBLIC KEY BLOCK-----
+      match: persistent\.oaistatic\.com/codex-app-prod/linux/deb
+
   - name: Bitwarden
     package: bitwarden
     arch: [amd64]
