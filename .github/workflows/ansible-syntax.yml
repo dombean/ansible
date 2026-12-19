@@ -5,11 +5,13 @@ on:
     paths:
       - "main.yml"
       - "tasks/**"
+      - "vars/**"
       - ".github/workflows/ansible-syntax.yml"
   pull_request:
     paths:
       - "main.yml"
       - "tasks/**"
+      - "vars/**"
       - ".github/workflows/ansible-syntax.yml"
   workflow_dispatch:
 
@@ -21,16 +23,14 @@ jobs:
     name: Check playbook syntax
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Install Ansible
         run: pipx install --include-deps ansible
 
       # Needs no vault password: the encrypted vars file is dropped from a
-      # throwaway copy of the playbook. include_tasks is resolved at run time, so
-      # the copy uses import_tasks to make Ansible parse every task file too.
+      # throwaway copy of the playbook.
       - name: Run the syntax check
         run: |
-          sed -e '/vars_files:/d' -e '/- secrets\.yml/d' \
-            -e 's/include_tasks:/import_tasks:/' main.yml > syntax-check.yml
+          sed -e '/vars_files:/d' -e '/- secrets\.yml/d' main.yml > syntax-check.yml
           ansible-playbook -i localhost, --syntax-check syntax-check.yml

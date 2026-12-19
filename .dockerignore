@@ -1,0 +1,7 @@
+# Not needed to run the playbook, and some of it may be private.
+.git
+.github
+.claude
+lazyvim
+mac_scripts
+README.md

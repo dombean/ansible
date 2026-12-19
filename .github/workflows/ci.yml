@@ -4,23 +4,51 @@ on:
   push:
     branches:
       - main
-    paths-ignore:
-      - "README.md"
-      - "lazyvim/**"
-      - "mac_scripts/**"
+    paths:
+      - "main.yml"
+      - "secrets.yml"
+      - "tasks/**"
+      - "vars/**"
+      - "Dockerfile"
+      - ".dockerignore"
+      - "entrypoint.sh"
+      - ".github/workflows/ci.yml"
+  # Every Monday, to catch upstream changes before they cause trouble.
+  schedule:
+    - cron: "0 5 * * 1"
   workflow_dispatch:
 
 permissions:
   contents: read
 
-env:
-  VAULT_PASS: "${{ secrets.VAULT_PASS }}"
+# A newer push cancels the previous push's run, but never the weekly run.
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  build:
+  playbook:
+    name: Playbook (${{ matrix.tags }})
     runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        # Pushes run each part of main.yml (by tag) as its own parallel job. The
+        # weekly and manual runs use "all": the whole playbook, in order.
+        tags: ${{ fromJSON(github.event_name == 'push' && '["core", "latex", "r", "tools", "apps"]' || '["all"]') }}
     steps:
-      - uses: actions/checkout@v6
-      - name: Build & Test Dotfiles
+      - uses: actions/checkout@v7
+
+      - name: Build the image
+        run: docker build -t ansible-build .
+
+      # profile_tasks ends the log with the slowest tasks.
+      - name: Run the playbook
+        env:
+          VAULT_PASS: ${{ secrets.VAULT_PASS }}
+          TAGS: ${{ matrix.tags }}
         run: |
-          docker build --build-arg VAULT_PASS=$VAULT_PASS -t ansible-build -f Dockerfile .
-          docker run ansible-build
+          docker run --rm -e VAULT_PASS \
+            -e ANSIBLE_CALLBACKS_ENABLED=ansible.posix.profile_tasks \
+            ansible-build --tags "$TAGS"
