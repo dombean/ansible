@@ -14,6 +14,7 @@ encrypted with Ansible Vault: don't decrypt or print them.
 ./check.sh packages    # after changing Ubuntu packages; needs Docker
 ./check.sh run apps    # after changing tasks: runs that tag twice in a container
 ./mac_scripts/check_brew.sh   # compares this Mac with the Homebrew script
+git config core.hooksPath .githooks   # once per clone: privacy checks on commit and push
 ```
 
 `run` leaves out `tasks/dotfiles.yml`, which needs the vault password, so only CI tests

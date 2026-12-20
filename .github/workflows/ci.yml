@@ -39,6 +39,9 @@ jobs:
         tags: ${{ fromJSON(github.event_name == 'push' && '["core", "latex", "tools", "apps"]' || '["all"]') }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          # Nothing here pushes, so don't leave the token in .git/config.
+          persist-credentials: false
 
       - name: Build the image
         run: docker build -t ansible-build .

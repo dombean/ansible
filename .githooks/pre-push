@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+#
+# This repository is public, so this checks the commits about to be pushed, and
+# every commit before them, as the pre-commit hook does. That catches commits
+# made without it, such as on another machine or with --no-verify.
+
+revs=()
+while read -r _ sha _ _; do
+  case "$sha" in
+    *[!0]*) revs+=("$sha") ;;
+    *) ;; # all zeros: a branch being deleted
+  esac
+done
+[ ${#revs[@]} -gt 0 ] || exit 0
+
+exec ./check.sh history "${revs[@]}"

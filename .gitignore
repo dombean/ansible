@@ -45,3 +45,13 @@
 
 # Local Claude Code settings and worktrees (this repository is public)
 .claude/
+
+# Never commit these: vault passwords, environment files and keys
+*vault_pass*
+*vault-pass*
+.env
+.env.*
+*.pem
+*.key
+id_rsa*
+id_ed25519*

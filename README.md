@@ -453,12 +453,24 @@ only checks that it could be installed.
 
 | Command | What it does | Needs |
 |---|---|---|
-| `./check.sh` | Lints the scripts, checks the playbook's syntax, that CI runs every task, that the README's links work, and that no secrets are exposed | `shellcheck`, `ansible` |
+| `./check.sh` | Lints the scripts, checks the playbook's syntax, that CI runs every task, that the README's links work, and that nothing private is in the files or the history | `shellcheck`, `ansible` |
+| `./check.sh staged` | Checks what is about to be committed for anything private | `git` |
+| `./check.sh history` | Checks every commit for anything private | `git` |
 | `./check.sh packages` | Checks that every Ubuntu package still exists in both supported Ubuntu versions | `ansible`, Docker |
 | `./check.sh run apps` | Runs one part of the playbook twice in a new container, without my dotfiles | Docker |
 
-The `.github/workflows/checks.yml` workflow runs the first two on every push and pull
-request, and every Monday.
+The `.github/workflows/checks.yml` workflow runs `./check.sh` and `./check.sh packages`
+on every push and pull request, and every Monday.
+
+**Privacy checks:** this repository is public, so the checks look for tokens, private
+keys, email addresses, home folder paths and decrypted vault files, and for commits
+made with an email other than GitHub's no-reply address. They print only where they
+found something, never what it was. The hooks in `.githooks` run them before each
+commit and push, so nothing private reaches GitHub. Turn them on once in each clone:
+
+```bash
+git config core.hooksPath .githooks
+```
 
 ### 🤖 Dependabot
 
@@ -473,6 +485,7 @@ request, and every Monday.
 - `setup.sh`: Bash script to install Ansible on Ubuntu, clone this repository and run the playbook.
 - `download_appimages.sh`: Script to download the Bitwarden CLI on Ubuntu, with steps for adding pCloud.
 - `check.sh`: Checks this repository; run it before committing.
+- `.githooks/`: Git hooks that run the privacy checks before each commit and push.
 - `main.yml`: Main Ansible playbook that automates the setup of the Ubuntu machine.
 - `tasks/`: Ansible task files used by `main.yml` (core setup, fonts, LaTeX, Miniconda, desktop, dotfiles, Rust tools, apps).
 - `vars/apps.yml`: The apps to install, with their official sources.

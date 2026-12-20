@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+#
+# This repository is public, so this stops a commit with a token, private key,
+# email address, home folder or decrypted vault file in it, or one made with an
+# email other than GitHub's no-reply address. Turn the hooks on once per clone:
+#
+#   git config core.hooksPath .githooks
+
+exec ./check.sh staged

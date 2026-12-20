@@ -20,6 +20,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          # Nothing here pushes, so don't leave the token in .git/config.
+          persist-credentials: false
 
       - name: ShellCheck (shell installers)
         run: shellcheck lazyvim/install_lazyvim_mac.sh lazyvim/install_lazyvim_ubuntu.sh
@@ -40,6 +43,9 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          # Nothing here pushes, so don't leave the token in .git/config.
+          persist-credentials: false
 
       - name: Run the macOS installer
         run: bash lazyvim/install_lazyvim_mac.sh
@@ -68,6 +74,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          # Nothing here pushes, so don't leave the token in .git/config.
+          persist-credentials: false
 
       - name: Run the Ubuntu installer
         run: bash lazyvim/install_lazyvim_ubuntu.sh
@@ -96,6 +105,9 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          # Nothing here pushes, so don't leave the token in .git/config.
+          persist-credentials: false
 
       - name: Run the Windows installer
         shell: pwsh

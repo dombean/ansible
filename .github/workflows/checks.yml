@@ -32,6 +32,11 @@ jobs:
             command: ./check.sh packages
     steps:
       - uses: actions/checkout@v7
+        with:
+          # The privacy checks read every commit, not just the last one.
+          fetch-depth: 0
+          # Nothing here pushes, so don't leave the token in .git/config.
+          persist-credentials: false
 
       - name: Install Ansible
         run: pipx install --include-deps ansible
