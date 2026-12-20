@@ -49,6 +49,7 @@ brew install ffmpeg                               # Multimedia framework for vid
 brew install sevenzip                             # 7zip archiver
 brew install jq                                   # Command-line JSON processor
 brew install poppler                              # PDF utilities
+brew install ocrmypdf                             # Makes scanned PDFs searchable (OCR)
 brew install fd                                   # Faster alternative to find
 brew install ripgrep                              # Fast search tool
 brew install fzf                                  # Command-line fuzzy finder
